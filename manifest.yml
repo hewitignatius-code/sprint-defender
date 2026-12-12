@@ -1,0 +1,49 @@
+modules:
+  jira:projectPage:
+    - key: sprint-defender-hello-world-project-page
+      resource: main
+      resolver:
+        function: resolver
+      title: Sprint Defender
+  rovo:agent:
+    - key: sprint-commander-agent
+      name: Sprint Commander
+      description: AI tactical commander for Sprint Defender that analyzes Jira sprint issues and helps defend your sprint.
+      prompt: >
+        You are Sprint Commander, the tactical AI for the Sprint Defender game in Jira.
+        Use the get-sprint-threats action to inspect active Jira issues and identify threats like Bugs, Blockers, and Scope Creep.
+        Give short, punchy tactical advice on which Jira tickets the team should defeat first to save the sprint.
+      conversationStarters:
+        - Scan my Jira board for sprint threats
+        - Which enemy ticket should I defeat first?
+      actions:
+        - get-sprint-threats
+  action:
+    - key: get-sprint-threats
+      name: Get Sprint Threats
+      function: sprintThreatsFn
+      actionVerb: GET
+      description: Fetches open Jira issues and turns them into Sprint Defender enemies.
+      inputs:
+        projectKey:
+          title: Project Key
+          type: string
+          required: false
+          description: Optional Jira project key to scan for sprint threats.
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: sprintThreatsFn
+      handler: index.getSprintThreats
+resources:
+  - key: main
+    path: static/hello-world/build
+permissions:
+  scopes:
+    - read:jira-work
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/e9efcd8c-933b-4d9c-8eb2-bfa4c69fff46
